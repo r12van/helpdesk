@@ -6,38 +6,68 @@ export * from '../../../node_modules/@inertiajs/react';
 // Custom wrapper helper to prepend the subfolder prefix
 export function prefixUrl(url: string | any): string | any {
     if (typeof url !== 'string') {
-        if (url && typeof url.url === 'string') {
+        if (url instanceof URL) {
+            url = url.href;
+        } else if (url && typeof url.url === 'string') {
             url = url.url;
         } else {
             return url;
         }
     }
-    
-    // Check if it's an absolute URL, mailto, tel, or external link
+
+    // Leave non-HTTP schemes and hash-only links untouched
     if (
-        url.startsWith('http://') || 
-        url.startsWith('https://') || 
-        url.startsWith('//') || 
-        url.startsWith('mailto:') || 
+        url.startsWith('mailto:') ||
         url.startsWith('tel:') ||
         url.startsWith('#')
     ) {
         return url;
     }
-    
-    const prefix = typeof window !== 'undefined' ? (window as any).routePrefix : '';
+
+    // Normalize same-host absolute URLs (e.g. http:// vs https:// behind proxy) to relative paths
+    if (
+        url.startsWith('http://') ||
+        url.startsWith('https://') ||
+        url.startsWith('//')
+    ) {
+        if (typeof window === 'undefined') {
+            return url;
+        }
+
+        try {
+            const parsed = new URL(url, window.location.origin);
+
+            if (parsed.host !== window.location.host) {
+                return url;
+            }
+
+            url = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+        } catch {
+            return url;
+        }
+    }
+
+    const rawPrefix =
+        typeof window !== 'undefined' ? (window as any).routePrefix || '' : '';
+    const prefix = String(rawPrefix).replace(/^\/+|\/+$/g, '');
+
     if (!prefix) {
         return url;
     }
-    
+
     // Normalize path to start with /
     const normalizedUrl = url.startsWith('/') ? url : '/' + url;
-    
+
     // Check if it already starts with the prefix
-    if (normalizedUrl.startsWith(`/${prefix}/`) || normalizedUrl === `/${prefix}`) {
-        return url;
+    if (
+        normalizedUrl === `/${prefix}` ||
+        normalizedUrl.startsWith(`/${prefix}/`) ||
+        normalizedUrl.startsWith(`/${prefix}?`) ||
+        normalizedUrl.startsWith(`/${prefix}#`)
+    ) {
+        return normalizedUrl;
     }
-    
+
     return `/${prefix}${normalizedUrl === '/' ? '' : normalizedUrl}`;
 }
 

@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'route_prefix' => env('ROUTE_PREFIX', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

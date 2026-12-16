@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { CirclePlus, Edit, Search, Trash2, User, X } from 'lucide-react';
 import { useState } from 'react';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -191,38 +192,11 @@ export default function AdminUsersIndex({ users, filters }: Props) {
                 </div>
 
                 {/* Pagination */}
-                {users.last_page > 1 && (
-                    <div className="flex items-center justify-between px-2">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {users.from}–{users.to} of {users.total}{' '}
-                            users
-                        </p>
-                        <div className="flex gap-1">
-                            {users.links.map((link, i) => (
-                                <Button
-                                    key={i}
-                                    variant={
-                                        link.active ? 'default' : 'outline'
-                                    }
-                                    size="sm"
-                                    disabled={!link.url}
-                                    onClick={() =>
-                                        link.url &&
-                                        router.get(
-                                            link.url,
-                                            {},
-                                            { preserveState: true },
-                                        )
-                                    }
-                                    className="h-8 min-w-8"
-                                    dangerouslySetInnerHTML={{
-                                        __html: link.label,
-                                    }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
+                <Pagination
+                    data={users}
+                    basePath="/admin/users"
+                    itemName="users"
+                />
             </div>
         </>
     );

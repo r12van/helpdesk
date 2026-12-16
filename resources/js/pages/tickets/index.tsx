@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { CopyFeedbackLink } from '@/components/copy-feedback-link';
+import { Pagination } from '@/components/pagination';
 import { TicketStatusBadge } from '@/components/ticket-status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -452,38 +453,11 @@ export default function TicketsIndex({
                 </div>
 
                 {/* Pagination */}
-                {tickets.last_page > 1 && (
-                    <div className="flex items-center justify-between px-2">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {tickets.from}–{tickets.to} of{' '}
-                            {tickets.total} tickets
-                        </p>
-                        <div className="flex gap-1">
-                            {tickets.links.map((link, i) => (
-                                <Button
-                                    key={i}
-                                    variant={
-                                        link.active ? 'default' : 'outline'
-                                    }
-                                    size="sm"
-                                    disabled={!link.url}
-                                    onClick={() =>
-                                        link.url &&
-                                        router.get(
-                                            link.url,
-                                            {},
-                                            { preserveState: true },
-                                        )
-                                    }
-                                    className="h-8 min-w-8"
-                                    dangerouslySetInnerHTML={{
-                                        __html: link.label,
-                                    }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                )}
+                <Pagination
+                    data={tickets}
+                    basePath="/tickets"
+                    itemName="tickets"
+                />
             </div>
         </>
     );

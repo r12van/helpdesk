@@ -35,7 +35,7 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <script>
-            window.routePrefix = "{{ env('ROUTE_PREFIX', '') }}";
+            window.routePrefix = "{{ config('app.route_prefix', '') }}";
         </script>
 
         @viteReactRefresh
